@@ -43,6 +43,19 @@ Item {
         }
     }
 
+    Connections {
+        id: pluginManagerConnections
+        enabled: false
+        target: pluginManager
+
+        function onAppPluginDisabled(uuid) {
+            if (uuid == reloaderSettings.pluginUuid) {
+                pluginManager.enableAppPlugin(reloaderSettings.pluginUuid);
+                pluginManagerConnections.enabled = false;
+            }
+        }
+    }
+
     Dialog {
         id: confirmationDialog
         parent: mainWindow.contentItem
@@ -64,11 +77,13 @@ Item {
         }
 
         onAccepted: {
-            if (pluginManager.isAppPluginEnabled(reloaderSettings.pluginUuid)) {
-                pluginManager.disableAppPlugin(reloaderSettings.pluginUuid);
-            }
-            pluginManager.enableAppPlugin(reloaderSettings.pluginUuid);
             mainWindow.displayToast(qsTr("Reloading plugin '%1'...").arg(reloaderSettings.pluginName));
+            if (pluginManager.isAppPluginEnabled(reloaderSettings.pluginUuid)) {
+                pluginManagerConnections.enabled = true;
+                pluginManager.disableAppPlugin(reloaderSettings.pluginUuid);
+            } else {
+                pluginManager.enableAppPlugin(reloaderSettings.pluginUuid);
+            }
         }
     }
 
